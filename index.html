@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AYANA SHRI</title>
+<meta name="theme-color" content="#0b0b0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="AYANA SHRI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0b0b; overflow: hidden; }
+  body { position: fixed; inset: 0; }
+  #app {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; height: 100dvh;
+    border: 0; margin: 0; display: block; background: #0b0b0b;
+  }
+  #splash {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #0b0b0b; color: #d4af37;
+    font-family: Georgia, "Times New Roman", serif;
+    transition: opacity .35s ease;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #splash.hidden { opacity: 0; pointer-events: none; }
+  #splash img { width: 132px; height: 132px; border-radius: 24px; }
+  #splash .name { font-size: 26px; letter-spacing: .18em; color: #d4af37; }
+  #splash .sub { font-family: system-ui, sans-serif; font-size: 13px; color: #a88a2c; letter-spacing: .04em; }
+  .spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(212,175,55,.25); border-top-color: #d4af37; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #install {
+    position: fixed; z-index: 6; right: 12px;
+    top: calc(64px + env(safe-area-inset-top));
+    display: none; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 999px; border: 1px solid #d4af37;
+    background: #0b0b0b; color: #d4af37; font: 600 13px system-ui, sans-serif;
+    box-shadow: 0 4px 14px rgba(0,0,0,.5);
+  }
+  #install.show { display: inline-flex; }
+  #install .x { margin-left: 6px; opacity: .7; font-weight: 400; padding: 0 2px; }
+  #fallback {
+    position: absolute; inset: 0; z-index: 4; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: #0b0b0b; color: #d4af37; text-align: center; padding: 24px;
+    font: 15px system-ui, sans-serif;
+  }
+  #fallback.show { display: flex; }
+  #fallback a { color: #0b0b0b; background: #d4af37; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<iframe id="app" title="AYANA SHRI"
+  src="https://script.google.com/macros/s/AKfycbzKwtZMbnjuUDlXhHqqmyY-XYWR4qSkhiOgLfkWAONaD7IIreMYZOZ2W74Uwmk_mlZFtA/exec"
+  allow="camera; clipboard-write; clipboard-read"
+  allowfullscreen></iframe>
+
+<div id="splash" role="status" aria-live="polite">
+  <img src="icons/logo-320.png" alt="Logo AYANA SHRI" width="132" height="132">
+  <div class="name">AYANA SHRI</div>
+  <div class="spin" aria-hidden="true"></div>
+  <div class="sub">Memuat kasir…</div>
+</div>
+
+<div id="fallback">
+  <div>Aplikasi belum bisa dimuat. Periksa koneksi internet.</div>
+  <a href="https://script.google.com/macros/s/AKfycbzKwtZMbnjuUDlXhHqqmyY-XYWR4qSkhiOgLfkWAONaD7IIreMYZOZ2W74Uwmk_mlZFtA/exec" target="_blank" rel="noopener">Buka AYANA SHRI langsung</a>
+  <a href="./" style="background:transparent;color:#d4af37;border:1px solid #d4af37">Muat ulang</a>
+</div>
+
+<button id="install" type="button" aria-label="Pasang aplikasi AYANA SHRI">⬇ Pasang aplikasi<span class="x" id="install-x" aria-label="Tutup">✕</span></button>
+
+<script>
+(function () {
+  var frame = document.getElementById('app');
+  var splash = document.getElementById('splash');
+  var fallback = document.getElementById('fallback');
+  var loaded = false;
+  function hideSplash() {
+    if (loaded) return;
+    loaded = true;
+    splash.classList.add('hidden');
+    setTimeout(function () { splash.style.display = 'none'; }, 400);
+  }
+  frame.addEventListener('load', function () {
+    // Give the Apps Script frame a moment to paint its lock screen / app.
+    setTimeout(hideSplash, 600);
+  });
+  setTimeout(function () {
+    if (!loaded) {
+      splash.style.display = 'none';
+      fallback.classList.add('show');
+    }
+  }, 25000);
+
+  // Optional install button (Chrome Android fires beforeinstallprompt).
+  var deferred = null;
+  var btn = document.getElementById('install');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (!standalone) btn.classList.add('show');
+  });
+  btn.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'install-x') { btn.classList.remove('show'); return; }
+    if (!deferred) return;
+    btn.classList.remove('show');
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; });
+  });
+  window.addEventListener('appinstalled', function () { btn.classList.remove('show'); deferred = null; });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
